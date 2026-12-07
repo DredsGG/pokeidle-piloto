@@ -107,7 +107,7 @@ Everything lives inside the game, behind a **Pilot** bar above your active Poké
 - **PvP rank next to each friend.** In the game's Friends window, every friend gets a small badge with their Ranked PvP rank: the tier emblem, tier and division (Gold II), points (PR) and their position when they are in the top 100 (#N); fewer than 5 matches shows "unranked". The last known rank shows up as soon as the window opens and is refreshed after 30 minutes: with the Piloto on, it reads the friends list in the background (the same request the game makes) and refreshes old ranks slowly, one public profile every 8 seconds; with the window open, friends with no rank yet are read about one per second and old ranks every 4 seconds. Read-only, through the same rate limit as everything else; with the Piloto off it only shows what it already knows.
 - **Support ♥ (optional).** A button under *Report bug* and *Check for updates* opens a small box: Brazil gets a Pix QR code (R$ 5, 10, 25 or any amount) and copy buttons; other countries get a link to GitHub Sponsors. The QR is built locally, with no network request and no new permission, and it changes nothing in the Piloto.
 - **Report bug** opens a GitHub issue pre-filled with a privacy-safe report (versions, modes, health check, recent journal; no nick, no balance). **Check for updates** reads the latest release. Both sit at the bottom of the menu, above the "made by **Dreds** · vX.Y.Z" signature.
-- **Update notice on the game page.** The Piloto checks the latest release by itself: when the game opens, every 30 minutes and whenever you come back to the game tab (at most once every 10 minutes). When a newer one exists, a small box shows up right away in the middle of the game screen, with no reload: "New version vX.Y.Z", what changed in your language and an **Update** button that does the right thing for your browser. Its X only snoozes it for 1 hour (or until the game opens again). A release marked **URGENT** (serious bug) shows the box without an X and pauses the automation until you update. The first-run guide and the "What's new" box after an update show up the same way, without opening the Piloto; "What's new" lists only what changed since the last version you saw (6 lines at most), and these boxes wait until the game tab is visible. Apart from the urgent case they never block the game or the automation and close with X or Esc. (Firefox installs from the signed .xpi update by themselves, so the normal version notice doesn't show there; the urgent one does.)
+- **Update notice on the game page.** The Piloto checks the latest release by itself: when the game opens, every 30 minutes and whenever you come back to the game tab (at most once every 10 minutes). When a newer one exists, a small box shows up right away in the middle of the game screen, with no reload: "New version vX.Y.Z", what changed in your language and an **Update** button that does the right thing for your browser. Its X only snoozes it for 1 hour (or until the game opens again). A release marked **URGENT** (serious bug) shows the box without an X and pauses the automation until you update. The first-run guide and the "What's new" box after an update show up the same way, without opening the Piloto; "What's new" lists only what changed since the last version you saw (6 lines at most), and these boxes wait until the game tab is visible. Apart from the urgent case they never block the game or the automation and close with X or Esc. (On Firefox installed from a signed `.xpi`, only the URGENT notice shows; use **Check for updates** in the menu.)
 - **Health check after every game update:** checks that the game modules and functions the Piloto relies on still exist, and reports what broke instead of failing silently. If the game retires an optional module, Health shows a warning and everything else keeps running; a missing essential module gives a clear error.
 
 ## The vault (`cofre`): the part I'm proudest of
@@ -131,7 +131,7 @@ And under the vault, the WebSocket hook itself enforces:
 
 **Works on:** Chrome · Edge · Brave · Opera GX · Firefox 140+
 
-Download the file from the [latest release](https://github.com/DredsGG/pokeidle-piloto/releases/latest): `pokeidle-piloto-vX.Y.Z.zip` for Chrome, Edge, Brave and Opera GX, and `pokeidle-piloto-vX.Y.Z.xpi` for Firefox. Then open the game: on a new install the Piloto starts in **Off** and shows a short guide. Check the reserve in the Vault tab, then pick **Manual** or **Auto**.
+Download the file from the [latest release](https://github.com/DredsGG/pokeidle-piloto/releases/latest): `pokeidle-piloto-vX.Y.Z.zip` for Chrome, Edge, Brave and Opera GX, and, when the release has one, `pokeidle-piloto-vX.Y.Z.xpi` for Firefox. Then open the game: on a new install the Piloto starts in **Off** and shows a short guide. Check the reserve in the Vault tab, then pick **Manual** or **Auto**.
 
 <p align="center">
   <img src="docs/first-run-guide.png" width="70%" alt="First-run guide inside the Piloto window: Welcome to the Pilot, step 1 of 6, with Skip and Next">
@@ -178,11 +178,11 @@ If the Piloto disappears after you close Opera GX, just load it again the same w
 <details>
 <summary><b>Firefox</b></summary>
 
-1. Download the `.xpi` (signed by Mozilla) and open it, or go to `about:addons` → gear icon → **Install Add-on From File…** and pick it.
-2. Confirm **Add**. Firefox updates the Piloto by itself from then on.
+1. If the release has a `.xpi` (signed by Mozilla), download and open it, or go to `about:addons` → gear icon → **Install Add-on From File…** and pick it.
+2. Confirm **Add**. Firefox does not update the Piloto by itself: to update, install the new release's file the same way, or use **Check for updates** in the Piloto's menu.
 3. If Firefox ever shows the Piloto without access to pokeidle.io (the icon gets a red **!**), click the Piloto's icon and allow it.
 
-Needs Firefox 140 or newer. If a release has no `.xpi` yet, the `.zip` can be loaded for the current session in `about:debugging` → **This Firefox** → **Load Temporary Add-on…**.
+Needs Firefox 140 or newer. If a release has no `.xpi`, the `.zip` can be loaded for the current session in `about:debugging` → **This Firefox** → **Load Temporary Add-on…**; it has to be loaded again after Firefox restarts.
 </details>
 
 From a clone of this repo, load the `extension/` folder: it's the same code and the same manifest for every browser.
