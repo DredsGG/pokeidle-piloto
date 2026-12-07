@@ -2,18 +2,19 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolverExt, perfilTemp, canal } from './_ext.mjs';
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const EXT = path.resolve(AQUI, '../extension');
+const EXT = resolverExt();
 const FAKE = path.resolve(AQUI, 'fake');
-const SAIDA = path.resolve(AQUI, 'telas');
+const SAIDA = path.resolve(AQUI, 'telas-e2e');
 fs.mkdirSync(SAIDA, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const ctx = await chromium.launchPersistentContext('', {
-  channel: 'chromium', headless: true, viewport: { width: 1280, height: 860 },
+const ctx = await chromium.launchPersistentContext(perfilTemp(), {
+  channel: canal(), headless: true, viewport: { width: 1280, height: 860 },
   args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
 });
 const erros = [];
@@ -40,7 +41,8 @@ const welcome = {
     { slug: 'rattata_1', nome: 'Rattata', nivel: 5, regiao: 'kanto', especies: [{ pokeId: 19, pontos: 10 }] },
     { slug: 'squirtle_1', nome: 'Squirtle', nivel: 10, regiao: 'kanto', especies: [{ pokeId: 7, pontos: 8 }] },
   ],
-  mercado: { catalogo: [{ id: 300, nome: 'Fire Stone', categoria: 'stone' }, { id: 301, nome: 'Leaf Stone', categoria: 'stone' }], taxaDiaria: 100000 },
+  // 1.54.5 (issue #10): o jogo prende a stone comprada no Mercado e o Piloto não a compra para revender; estes testes são do fluxo de compra, então os dois itens do catálogo são de uma categoria que o jogo não prende
+  mercado: { catalogo: [{ id: 300, nome: 'Fire Stone', categoria: 'fragment' }, { id: 301, nome: 'Leaf Stone', categoria: 'fragment' }], taxaDiaria: 100000 },
   estado: {
     id: 7, nick: 'andre', gold: 80_000_000, level: 30, xp: 400000, activeId: 3, huntSlug: 'rattata_1', servidorAgora: Date.now(),
     automation: { ballIds: [1], potionIds: [200], reviveIds: [205] }, balls: { 1: 50 }, items: { 200: 10, 205: 2, 300: 1 },

@@ -169,7 +169,7 @@
         }
         case 'conta':
           // Só para o radar: nunca vai para a gravação nem para o storage.
-          if (escuta) bus.emit('conta', { id: msg.id, gold: msg.gold, itens: msg.itens, em: msg.em });
+          if (escuta) bus.emit('conta', { id: msg.id, gold: msg.gold, itens: msg.itens, presos: msg.presos, presosConhecidos: msg.presosConhecidos, categoriasPresas: msg.categoriasPresas, em: msg.em });
           break;
         case 'enviado': {
           const espera = envios.get(msg.ref);

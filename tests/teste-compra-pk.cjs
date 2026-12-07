@@ -1,5 +1,5 @@
 const assert = require('assert');
-const Pk = require(process.argv[2]);
+const Pk = require(require('./_ext.cjs').resolverModulo(process.argv[2], 'src/lib/pokemon.js'));
 const cfg = { compraAutomaticaPokemon: true, gastoMaximoPokemon: 20_000_000, gastoMaximoDia: 0, calibrada: true };
 const av = (n, min, p25) => ({ aviso: true, ref: { n, min, valor: p25, p25 } });
 const caso = (nome, f) => { f(); console.log('ok', nome); };

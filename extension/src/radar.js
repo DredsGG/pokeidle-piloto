@@ -74,7 +74,7 @@
     configCarregada: false,
     catalogo: new Map(),
     catalogoSalvo: '',
-    conta: { id: null, gold: null, itens: null },
+    conta: { id: null, gold: null, itens: null, presos: {}, presosConhecidos: false, categoriasPresas: null },
     amostrasRelogio: [],
     socketAberto: false,
     retentar: new Map(), // 1.34.1: anúncioId -> compra automática que não saiu com a conexão caída
@@ -407,9 +407,26 @@
     }
   }
 
+  // 1.54.5 (issue #10): o jogo prende à conta o que se compra no Mercado nas categorias de
+  // shared/item-preso.mjs (hoje só 'stone'). Comprar isso para revender é ouro perdido. A lista vem do
+  // próprio jogo (o hook importa o módulo); se não chegou, vale a reserva ['stone'].
+  const CATEGORIAS_PRESAS_RESERVA = Object.freeze(['stone']);
+  const categoriaPresa = (categoria) => (s.conta.categoriasPresas || CATEGORIAS_PRESAS_RESERVA).includes(categoria);
+  // O que o radar pode COMPRAR para revender (avisos e compra automática). Os Alvos do Manual são seus: ficam de fora desta regra.
   function liberados() {
-    return [...s.catalogo.values()].filter((item) => Config.itemLiberado(s.config, item));
+    return [...s.catalogo.values()].filter((item) => Config.itemLiberado(s.config, item) && !categoriaPresa(item.categoria));
   }
+  // O que sobra para anunciar: o que você tem menos o que o jogo prendeu à conta.
+  // Antes de o jogo dizer o que está preso (estado remontado ainda não chegou), item de categoria presa conta como 0:
+  // melhor não anunciar por uns segundos do que anunciar o que o jogo recusa.
+  function itensVisiveis() {
+    const base = s.conta.itens || {};
+    if (s.conta.presosConhecidos) return base;
+    const out = {};
+    for (const [id, q] of Object.entries(base)) { const it = s.catalogo.get(Number(id)); out[id] = it && categoriaPresa(it.categoria) ? 0 : q; }
+    return out;
+  }
+  const livresDoInventario = () => Rv.descontarPresos(itensVisiveis(), s.conta.presos);
 
   // ---- 1.34: Alvos de compra (só no Manual) ----------------------------------------------------
   // Por item: compra sozinho quando aparece anúncio de outro jogador no teto (em ouro) ou abaixo,
@@ -468,6 +485,9 @@
         const ult = s.conferidos.get(a.itemId);
         if (!(ult && ult.alvo && ult.assinatura === asn && agora - ult.em < 60_000)) { candidatos.push({ a, hist: historico[a.itemId] || null, assinatura: asn, prioridade: 9, alvo: al }); continue; }
       }
+      // 1.54.5 (issue #10): item de categoria presa só entra pelo Alvo (preço <= teto, acima); abaixo disto nunca cai no fluxo de revenda
+      const itemDe = s.catalogo.get(Number(a.itemId));
+      if (itemDe && categoriaPresa(itemDe.categoria)) continue;
       const hist = historico[a.itemId] || null;
       const pf = P.preFiltro({ minGold: a.minGold, media7d: a.mediaGold, mediana24h: hist && hist.mediana24h, volume7d: a.volume7d, config: s.config });
       const dica = s.dicas.has(a.itemId);
@@ -1301,7 +1321,8 @@
     const meus = Pessoal.normalizarMeus((s.revenda.meus && s.revenda.meus.linhas) || [], agoraServidor());
     const compras = Rv.juntarCompras(s.revenda.registro || [], (s.revenda.historico && s.revenda.historico.linhas) || []);
     // 1.27: a pedra comprada para o time evoluir não entra na revenda
-    const inventario = auto ? Rv.inventarioRevendavel(s.conta.itens || {}, s.catalogo, { manuais: s.revenda.manuais, pedrasDoTime: pedrasDoTimeAgora() }) : (s.conta.itens || {});
+    // 1.54.5: as presas à conta saem nos dois modos (o Manual só tira isso; o Automático tira também o comprado à mão e as pedras do time)
+    const inventario = auto ? Rv.inventarioRevendavel(itensVisiveis(), s.catalogo, { manuais: s.revenda.manuais, pedrasDoTime: pedrasDoTimeAgora(), presos: s.conta.presos }) : livresDoInventario();
     const sugestoes = Rv.montarSugestoes({ inventario, catalogo: s.catalogo, config: s.config, livros: s.livros, meus, compras, resumo, meuId: s.conta.id, ocultos: s.revenda.ocultos, agora: agoraServidor() }).filter((sg) => !pedraGuardada(sg.itemId));
     return { meus, sugestoes };
   }
@@ -1422,6 +1443,9 @@
           anuncios: s.revenda.meus ? meus.filter((m) => !m.estado || m.estado === 'aberto').length : null,
           max: Rv.MAX_ANUNCIOS,
           inventarioOk: Boolean(s.conta.itens),
+          // 1.54.5: há categoria presa vigiada? (a aba mostra a linha de aviso)
+          presaVigiada: s.config.categorias.some((c) => categoriaPresa(c)),
+          esperandoPresos: !s.conta.presosConhecidos && s.config.categorias.some((c) => categoriaPresa(c)),
           lendo: s.revenda.lendo,
           em: Date.now(),
         });
@@ -1806,7 +1830,7 @@
       }
       // Livros: dos itens que ele tem (ou anunciou) e que estão vigiados, os mais velhos primeiro.
       const meus = Pessoal.normalizarMeus((s.revenda.meus && s.revenda.meus.linhas) || [], agoraServidor());
-      const ids = new Set(Object.entries(s.conta.itens || {}).filter(([, q]) => q > 0).map(([id]) => Number(id)));
+      const ids = new Set(Object.entries(livresDoInventario()).filter(([, q]) => q > 0).map(([id]) => Number(id)));
       for (const m of meus) if (m.itemId && m.moeda === 'gold') ids.add(m.itemId);
       const velhos = [...ids]
         .filter((id) => { const item = s.catalogo.get(id); return item && Config.itemLiberado(s.config, item); })
@@ -1855,7 +1879,7 @@
     if (!(p >= Rv.PRECO_MINIMO)) { marcarAcao(item.id, 'erro', `Preço mínimo: ${Rv.PRECO_MINIMO}.`); return; }
     let pedido;
     if (tipo === 'criar') {
-      const tem = Number((s.conta.itens || {})[item.id]) || 0;
+      const tem = Number(livresDoInventario()[item.id]) || 0; // 1.54.5: sem as presas à conta
       const q = Math.floor(Number(qtd));
       if (!(q >= 1 && q <= tem)) { marcarAcao(item.id, 'erro', `Você tem ${fmtN(tem)} unidades.`); return; }
       pedido = { t: 'market.criar', tipo: 'item', itemId: item.id, qtd: q, preco: p, moeda: 'gold' };
@@ -2050,7 +2074,7 @@
           // Alto-falante anunciando item em ouro: pista para conferir esse item no próximo ciclo.
           for (const a of e.dados.anuncioChat) {
             const item = a && a.tipo === 'item' && a.moeda === 'gold' ? s.catalogo.get(Number(a.itemId)) : null;
-            if (item && Config.itemLiberado(s.config, item)) s.dicas.add(item.id);
+            if (item && Config.itemLiberado(s.config, item) && !categoriaPresa(item.categoria)) s.dicas.add(item.id);
           }
         }
     }
@@ -2264,9 +2288,17 @@
   try {
     bus.on('entrada', (e) => { try { aoEntrar(e); } catch (x) { erro(x); } });
     bus.on('conta', (c) => {
+      // 1.54.5: outra conta: o que se sabia das stones presas era da anterior
+      if (c.id !== undefined && c.id !== null && s.conta.id !== null && String(c.id) !== String(s.conta.id)) { s.conta.presos = {}; s.conta.presosConhecidos = false; emitirRevenda(); }
       if (c.id !== undefined && c.id !== null) s.conta.id = c.id;
       if (typeof c.gold === 'number') s.conta.gold = c.gold;
       if (c.itens && typeof c.itens === 'object') { s.conta.itens = c.itens; emitirRevenda(); }
+      // 1.54.5 (issue #10): o que o jogo prendeu à conta e quais categorias ele prende.
+      let preso = false;
+      if (c.presos && typeof c.presos === 'object') { s.conta.presos = c.presos; preso = true; }
+      if (c.presosConhecidos === true && !s.conta.presosConhecidos) { s.conta.presosConhecidos = true; preso = true; }
+      if (Array.isArray(c.categoriasPresas)) { s.conta.categoriasPresas = c.categoriasPresas; preso = true; }
+      if (preso) emitirRevenda();
     });
     // Pulso do gancho: o jogo está recebendo mensagens.
     bus.on('pulso', (m) => { if (typeof m.em === 'number') s.ultimoPulsoEm = m.em; });

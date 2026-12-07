@@ -31,7 +31,6 @@
     planilhas: 'shared/golpes-planilhas.mjs',
     outland: 'shared/outland.mjs',
     baseOutland: 'shared/herdar-base-outland.mjs',
-    golpesOrre: 'shared/herdar-golpes-orre.mjs',
     megas: 'shared/megas.mjs',
     evolucoes: 'shared/evolucoes-cruzadas.mjs',
     alias: 'shared/alias-item.mjs',
@@ -46,11 +45,25 @@
     overrides: 'assets/creatures-audit-overrides.json',
     itens: 'assets/items.json',
   };
+  // 1.54.6: o jogo tira módulos de propósito (o `herdar-golpes-orre.mjs` sumiu na 1.528.7: 404). Só o
+  // que a conta do Piloto não depende fica aqui; o resto é essencial e a falta dele é erro claro.
+  const OPCIONAIS = new Set(['tm']);
   PIH.MODULOS_DO_JOGO = MODULOS;
+  PIH.MODULOS_OPCIONAIS = [...OPCIONAIS].map((k) => MODULOS[k]);
+  /** Avisos da última carga (módulo opcional ausente); a Saúde mostra. */
+  PIH.avisosDoJogo = [];
   PIH.CATALOGOS_DO_JOGO = CATALOGOS;
 
   async function carregarModulos() {
-    const pares = await Promise.all(Object.entries(MODULOS).map(async ([k, caminho]) => [k, await importar(caminho)]));
+    const avisos = [];
+    const pares = await Promise.all(Object.entries(MODULOS).map(async ([k, caminho]) => {
+      try { return [k, await importar(caminho)]; } catch (err) {
+        const motivo = String((err && err.message) || err).slice(0, 80);
+        if (OPCIONAIS.has(k)) { avisos.push(`módulo opcional ausente: ${caminho} (${motivo})`); return [k, {}]; }
+        throw new Error(`módulo essencial do jogo não carregou: ${caminho} (${motivo})`);
+      }
+    }));
+    PIH.avisosDoJogo = avisos;
     return Object.fromEntries(pares);
   }
 
@@ -88,7 +101,6 @@
       mod.especiais.injetarGolpesEspeciais(c);
       especies.set(c.pokeId, c);
     }
-    mod.golpesOrre.herdarGolpesOrre(lista);
     for (const mega of mod.megas.criarEspeciesMega(lista)) especies.set(mega.pokeId, mega);
     return especies;
   }

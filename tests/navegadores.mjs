@@ -8,9 +8,10 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
+import { resolverExt } from './_ext.mjs';
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
 
-const EXT = process.argv[2] || path.resolve(AQUI, '../extension');
+const EXT = resolverExt(process.argv[2]);
 let falhas = 0;
 const ok = (c, msg) => { console.log(`${c ? 'ok  ' : 'FALHOU'} ${msg}`); if (!c) falhas++; };
 

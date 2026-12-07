@@ -3,11 +3,12 @@ import path from 'node:path';
 // a prancheta "Sessão" do pokeidle.io (mesmo HTML e CSS do vão do TEMPO do jogo 1.374.0).
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { resolverExt, perfilTemp, canal } from './_ext.mjs';
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const EXT = path.resolve(AQUI, '../extension');
+const EXT = resolverExt();
 const SAIDA = path.resolve(AQUI, 'telas-sessao');
 fs.mkdirSync(SAIDA, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,8 +36,8 @@ function prancheta(tempo) {
   <section class="ss-sec"><h4>SHINY · HUNT</h4><div class="cartoes"><div><b>2</b><br><small>vistos</small></div><div><b>0</b><br><small>capturados</small></div></div></section></div></div>`;
 }
 
-const ctx = await chromium.launchPersistentContext('', { locale: 'pt-BR',
-  channel: 'chromium', headless: true, viewport: { width: 560, height: 420 }, deviceScaleFactor: 2,
+const ctx = await chromium.launchPersistentContext(perfilTemp(), { locale: 'pt-BR',
+  channel: canal(), headless: true, viewport: { width: 560, height: 420 }, deviceScaleFactor: 2,
   args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
 });
 await ctx.route('https://pokeidle.io/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: PAGINA }));

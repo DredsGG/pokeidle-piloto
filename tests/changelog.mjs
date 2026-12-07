@@ -6,9 +6,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { resolverExt } from './_ext.mjs';
 const args = process.argv.slice(2);
 const conferir = args.includes('--conferir');
-const EXT = path.resolve(args.find((a) => !a.startsWith('--')) || path.join(path.dirname(new URL(import.meta.url).pathname), '..'));
+const EXT = resolverExt(args.find((a) => !a.startsWith('--')));
 const ctx = { globalThis: null };
 ctx.globalThis = ctx;
 vm.createContext(ctx);

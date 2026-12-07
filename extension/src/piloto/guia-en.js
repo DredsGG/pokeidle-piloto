@@ -30,6 +30,15 @@
       '1.31.1': [
         "Fixed: the Ancient Pupitar (and the other Outland variants) no longer counts as \"already had\" in Hunt the meta: they don't evolve.",
       ],
+      '1.54.6': [
+        "Fixed (report #11): the game removed a module the Pilot used to load (herdar-golpes-orre), so Health reported a failure and the hunt stopped; the Pilot now follows the current game catalog and, if an optional module goes missing, only warns in Health.",
+      ],
+      '1.54.5': [
+        "Fixed (report #10): the game now binds Market-bought stones to your account, so the Pilot no longer buys stones to resell nor tries to list the bound ones; Resale only offers what is free.",
+      ],
+      '1.54.4': [
+        "Fixed: Outland Tier works again with the game's 40 Outlands (the request used to be refused). It now moves up to the highest Outland your level unlocks, ×1 to ×20 on rare drops.",
+      ],
       '1.54.3': [
         "Removed: the Pilot no longer writes in the game chat (risk of punishment). The Answer in Questions option and the Questions tab are gone, and anyone who had it on is switched off.",
       ],

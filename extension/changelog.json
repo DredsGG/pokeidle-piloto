@@ -1,5 +1,38 @@
 {
   "versoes": {
+    "1.54.6": {
+      "pt": [
+        "Corrigido (relato #11): o jogo tirou um módulo que o Piloto carregava (herdar-golpes-orre) e a Saúde acusava falha e a hunt parava; agora o Piloto segue o catálogo do jogo atual e, se um módulo opcional sumir, só avisa na Saúde."
+      ],
+      "en": [
+        "Fixed (report #11): the game removed a module the Pilot used to load (herdar-golpes-orre), so Health reported a failure and the hunt stopped; the Pilot now follows the current game catalog and, if an optional module goes missing, only warns in Health."
+      ],
+      "es": [
+        "Corregido (reporte #11): el juego quitó un módulo que el Piloto cargaba (herdar-golpes-orre), y la Salud acusaba fallo y la hunt se detenía; ahora el Piloto sigue el catálogo del juego actual y, si falta un módulo opcional, solo avisa en la Salud."
+      ]
+    },
+    "1.54.5": {
+      "pt": [
+        "Corrigido (relato #10): o jogo agora prende à conta as stones compradas no Mercado, então o Piloto não compra stone para revender nem tenta anunciar as presas; a Revenda só oferece o que está livre."
+      ],
+      "en": [
+        "Fixed (report #10): the game now binds Market-bought stones to your account, so the Pilot no longer buys stones to resell nor tries to list the bound ones; Resale only offers what is free."
+      ],
+      "es": [
+        "Corregido (reporte #10): el juego ahora ata a la cuenta las stones compradas en el Mercado, así que el Piloto ya no compra stones para revender ni intenta anunciar las atadas; la Reventa solo ofrece lo que está libre."
+      ]
+    },
+    "1.54.4": {
+      "pt": [
+        "Corrigido: o Tier da Outland voltou a funcionar com as 40 Outlands do jogo (antes o pedido era recusado). Agora sobe até a maior Outland liberada pelo seu nível, ×1 a ×20 nos drops raros."
+      ],
+      "en": [
+        "Fixed: Outland Tier works again with the game's 40 Outlands (the request used to be refused). It now moves up to the highest Outland your level unlocks, ×1 to ×20 on rare drops."
+      ],
+      "es": [
+        "Corregido: el Tier de la Outland vuelve a funcionar con las 40 Outlands del juego (antes el pedido era rechazado). Ahora sube hasta la mayor Outland que tu nivel desbloquea, ×1 a ×20 en los drops raros."
+      ]
+    },
     "1.54.3": {
       "pt": [
         "Removido: o Piloto não escreve mais no chat do jogo (risco de punição). A opção Responder no Dúvidas e a aba Dúvidas saíram, e quem tinha ligado fica desligado."

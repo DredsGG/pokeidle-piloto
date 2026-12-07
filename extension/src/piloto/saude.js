@@ -28,7 +28,6 @@
     'shared/campeonato.mjs': ['listaDeCampeonatos'],
     'shared/showdown.mjs': ['showdownAberto'],
     'shared/herdar-base-outland.mjs': ['herdarBaseOutland'],
-    'shared/herdar-golpes-orre.mjs': ['herdarGolpesOrre'],
     'shared/megas.mjs': ['criarEspeciesMega'],
     'shared/evolucoes-cruzadas.mjs': ['aplicarCadeiasTruncadas', 'normalizarEvolveLevel600'],
     'shared/alias-item.mjs': ['resolverNomeItem'],
@@ -46,6 +45,14 @@
     'shared/estado-delta.mjs': ['criarMescladorDeEstado'],
     'shared/mistico.mjs': ['ehLendarioOuMitico'],
   };
+  // 1.54.6: módulo que o Piloto sabe dispensar (o consumidor já trata a falta: `?.`, `typeof`, catch).
+  // Se o jogo tirar um destes, a Saúde dá aviso e segue verde. Todos os outros são essenciais: a falta
+  // deles continua sendo falha visível (catálogo, rotina, Guarda, estado). `mistico.mjs` é essencial:
+  // sem ele a Guarda não monta (guarda.js: pronto:false) e trava venda/solta. O jogo tirou
+  // `herdar-golpes-orre.mjs` na 1.528.7 (404, issue #11): ele saiu da lista; não é mais conferido.
+  const OPCIONAIS = new Set([
+    'shared/tm-elemental.mjs', 'shared/campeonato.mjs', 'shared/showdown.mjs',
+  ]);
   const ARQUIVOS = [
     'assets/items-icons.json',
     'assets/site/assets/maps/marker-atlas.json',
@@ -124,7 +131,10 @@
     } catch (e) { add('catálogo do jogo', false, String(e && e.message || e).slice(0, 80)); }
 
     const mods = await Promise.all(Object.entries(MODULOS).map(async ([c, n]) => [c, await conferirModulo(c, n)]));
-    for (const [c, r] of mods) add(`módulo ${c}`, r.ok, r.detalhe);
+    const avisos = [...(PIH.avisosDoJogo || [])];
+    for (const [c, r] of mods) {
+      if (!r.ok && OPCIONAIS.has(c)) { if (!avisos.some((x) => x.includes(c))) avisos.push(`módulo opcional ausente: ${c} (${r.detalhe})`); add(`módulo ${c}`, true, `opcional: ${r.detalhe}`); } else add(`módulo ${c}`, r.ok, r.detalhe);
+    }
     const arqs = await Promise.all(ARQUIVOS.map(async (c) => [c, await conferirArquivo(c)]));
     for (const [c, r] of arqs) add(`arquivo ${c}`, r.ok, r.detalhe);
 
@@ -137,6 +147,7 @@
       versaoAnterior: antes.versaoJogo || null,
       mudouVersao: !!(antes.versaoJogo && versao && antes.versaoJogo !== versao),
       ok: falhas.length === 0,
+      avisos: [...new Set(avisos)],
       pendentes: checks.filter((c) => c.ok === null).map((c) => c.id),
       falhas: falhas.map((c) => `${c.id}${c.detalhe ? `: ${c.detalhe}` : ''}`),
       checks,
@@ -147,7 +158,7 @@
     gravar(rel);
 
     const diario = PIH.cofre && PIH.cofre.diario;
-    const resumo = rel.ok ? `tudo certo (${checks.filter((c) => c.ok).length} conferências)` : `${falhas.length} falha${falhas.length === 1 ? '' : 's'}: ${rel.falhas.slice(0, 3).join(' · ')}`;
+    const resumo = rel.ok ? `tudo certo (${checks.filter((c) => c.ok).length} conferências${rel.avisos.length ? `, ${rel.avisos.length} aviso${rel.avisos.length === 1 ? '' : 's'}: ${rel.avisos[0]}` : ''})` : `${falhas.length} falha${falhas.length === 1 ? '' : 's'}: ${rel.falhas.slice(0, 3).join(' · ')}`;
     if (diario) {
       if (rel.mudouVersao) diario(`saúde: o jogo atualizou ${rel.versaoAnterior} → ${versao} — ${resumo}`, rel.ok ? 'ok' : 'erro');
       else if (!rel.ok && (antes.ok !== false || antes.versaoJogo !== versao || antes.versaoExtensao !== rel.versaoExtensao)) diario(`saúde: ${resumo}`, 'erro');
@@ -165,5 +176,5 @@
   }, ESPERA_MS);
 
   const relatorio = () => JSON.parse(JSON.stringify(ultimo || ler() || {}));
-  PIH.saude = { rodar, relatorio, MODULOS, ARQUIVOS };
+  PIH.saude = { rodar, relatorio, MODULOS, ARQUIVOS, OPCIONAIS: [...OPCIONAIS] };
 })(globalThis);

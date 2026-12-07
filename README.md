@@ -9,8 +9,8 @@ Hunt optimizer, market radar, team manager and daily routine in one browser exte
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)
 ![Browsers](https://img.shields.io/badge/Chrome%20·%20Edge%20·%20Brave%20·%20Opera%20GX%20·%20Firefox%20140+-works-6d4aff)
-![Version](https://img.shields.io/badge/version-1.54.3-e53935)
-![Tests](https://img.shields.io/badge/tests-28%2F28%20passing-2e7d32)
+![Version](https://img.shields.io/badge/version-1.54.6-e53935)
+![Tests](https://img.shields.io/badge/tests-32%2F32%20passing-2e7d32)
 
 <img src="docs/hunt-tab.png" width="80%" alt="The Piloto window in Automatic mode, Hunt tab: hunt switching, restock, team rotation, Outland tier, automatic Poké Ball and auto-reload, above the ranking of the best hunts">
 
@@ -73,14 +73,14 @@ Everything lives inside the game, behind a **Pilot** bar above your active Poké
 
 **Market**
 - **Market radar.** Scans the community market, flags items and Pokémon priced well below their recent sales, and can buy them automatically in gold. Automatic buying follows your money, not a daily cap: it keeps buying what's profitable while the radar's unsold stock plus the new purchase stays under half of what you have (balance + that stock), and the room comes back as things sell.
-- **Automatic resale.** Every 2 minutes it lists, lowers or raises one price, never below cost + 15% What you bought by hand (items, Pokémon, a click in the Radar) and the stone your team is about to spend are never put up for automatic resale; drops, prizes and what the Piloto bought on its own are.
+- **Automatic resale.** Every 2 minutes it lists, lowers or raises one price, never below cost + 15%. What you bought by hand (items, Pokémon, a click in the Radar) and the stone your team is about to spend are never put up for automatic resale; drops, prizes and what the Piloto bought on its own are. Items the game binds to your account (stones bought on the Market) are never bought to resell or listed: Resale only offers unbound items, and until the game says what is bound, stones wait.
 - **Purchase targets (Manual mode).** Pick an item (or a Pokémon with a minimum potential and grade), a max price in gold and how many you want: the Radar buys every listing at or under that price until the count is reached, through the vault, gold only. The Radar limits (minimum profit, minimum discount, max per purchase) are editable in Manual and a page reload no longer resets them.
 - **Automatic Pokémon listing.** Lists Pokémon you don't use at a price backed by 5+ similar sales, paying the market fee through the vault. Your team, locked and training Pokémon, held-item carriers, **shinies and legendaries are never listed**.
 - **Statement tab.** What you spent (red) and what came in (green): shop purchases through the vault, the daily ad reward, market buys and sales from the game's own history (hand purchases too) and Depot sales, each with the item icon or the Pokémon sprite, when and how long ago. Totals for today, 7 and 30 days, with filters for spending and income; kept for 60 days in this browser.
 - **Deal alerts with the game's own art:** the Pokémon's animated sprite and the item icon at a crisp integer scale.
 
 **Daily routine**
-- Battle pass claims, XP Share (the furthest-behind team members in empty slots), highest unlocked Outland tier, Ranked queue, Auto Collection kept on Legendary · Shiny · P5+ · the market's minimum grade, and Depot cleaning (it first moves your team, shinies and top-potential Pokémon into the Collection). A Pokémon Auto Collection kept below Lv 50 (the market only takes them from there) that's no use to the team, PvP or the meta goes back to the Depot and is sold. When it claims the daily pass reward it also closes the reward pop-up and the pass window.
+- Battle pass claims, XP Share (the furthest-behind team members in empty slots), highest Outland tier your level unlocks (the game has 40 Outlands; ×1 to ×20 on rare drops), Ranked queue, Auto Collection kept on Legendary · Shiny · P5+ · the market's minimum grade, and Depot cleaning (it first moves your team, shinies and top-potential Pokémon into the Collection). A Pokémon Auto Collection kept below Lv 50 (the market only takes them from there) that's no use to the team, PvP or the meta goes back to the Depot and is sold. When it claims the daily pass reward it also closes the reward pop-up and the pass window.
 - **Sell the low-grade ones (opt-in, off by default).** In Auto mode, one round per hour, with a limit per round. When on it only simulates: the journal lists what it would sell, with level, grade and gold. Really selling takes a second switch. It sells one Pokémon at a time below a grade cut (2.0 by default, 3.4 at most, so grade 3.5+ is never sold) and never a shiny, P5, team member, the active one, the starter, anyone holding an item or with a TM or refining, what the Guard protects, the family of a Hunt the meta, Improve the team or Farm mode target, or the last of a species. From the Collection, only what it saw enter by itself on capture, below Lv 50: it goes back to the Depot first and can only be sold in a later round. The emergency stop and Off stop it right away.
 - **PvP battle screen minimized.** Keeps the game's own PvP "Battle screen" option on Minimized, so a fight never covers the farm (if you pick "Don't show", it stays as you chose). It's a browser-side setting of the game: nothing is sent to the server.
 - **Tournaments.** Signs you up for every tournament as soon as registration opens: the monthly World (trainer Lv 300+) and Amateur (Lv 100+), and the weekly Showdown. Registration is free; it never cancels a registration and doesn't touch your team.
@@ -108,7 +108,7 @@ Everything lives inside the game, behind a **Pilot** bar above your active Poké
 - **Support ♥ (optional).** A button under *Report bug* and *Check for updates* opens a small box: Brazil gets a Pix QR code (R$ 5, 10, 25 or any amount) and copy buttons; other countries get a link to GitHub Sponsors. The QR is built locally, with no network request and no new permission, and it changes nothing in the Piloto.
 - **Report bug** opens a GitHub issue pre-filled with a privacy-safe report (versions, modes, health check, recent journal; no nick, no balance). **Check for updates** reads the latest release. Both sit at the bottom of the menu, above the "made by **Dreds** · vX.Y.Z" signature.
 - **Update notice on the game page.** The Piloto checks the latest release by itself: when the game opens, every 30 minutes and whenever you come back to the game tab (at most once every 10 minutes). When a newer one exists, a small box shows up right away in the middle of the game screen, with no reload: "New version vX.Y.Z", what changed in your language and an **Update** button that does the right thing for your browser. Its X only snoozes it for 1 hour (or until the game opens again). A release marked **URGENT** (serious bug) shows the box without an X and pauses the automation until you update. The first-run guide and the "What's new" box after an update show up the same way, without opening the Piloto; "What's new" lists only what changed since the last version you saw (6 lines at most), and these boxes wait until the game tab is visible. Apart from the urgent case they never block the game or the automation and close with X or Esc. (Firefox installs from the signed .xpi update by themselves, so the normal version notice doesn't show there; the urgent one does.)
-- **Health check after every game update:** checks that the game modules and functions the Piloto relies on still exist, and reports what broke instead of failing silently.
+- **Health check after every game update:** checks that the game modules and functions the Piloto relies on still exist, and reports what broke instead of failing silently. If the game retires an optional module, Health shows a warning and everything else keeps running; a missing essential module gives a clear error.
 
 ## The vault (`cofre`): the part I'm proudest of
 
@@ -227,7 +227,7 @@ No build step: plain JavaScript modules, Manifest V3.
 ## Tests
 
 ```bash
-node tests/teste-piloto.mjs   # Node 22+: the MAIN-world scripts in a fake browser with a simulated WebSocket (28/28)
+node tests/teste-piloto.mjs   # Node 22+: the MAIN-world scripts in a fake browser with a simulated WebSocket (32/32)
 node tests/teste-compra-pk.cjs && node tests/teste-vendapk.cjs   # Pokémon buy/list price rules
 node tests/e2e.mjs            # needs Playwright: the real extension in Chromium against a fake pokeidle.io (tests/fake)
 node tests/time.mjs           # team builder, Center swaps, rotation by turn, turn timer in the Team panel
@@ -262,6 +262,9 @@ node tests/hunt.mjs           # hunt switching, portraits, Hunt tab layout
 node tests/centro.mjs         # Pokémon Center queue and return
 node tests/pedra.mjs          # buys one evolution stone, gold only, never twice in a row
 node tests/revenda-manual.cjs # what you bought by hand and the team's stones are never resold automatically
+node tests/item-preso.mjs     # stones the game binds to your account are never listed or bought to resell (also item-preso-alvo.mjs and item-preso-estado.mjs)
+node tests/modulo-sumido.mjs  # a game module that returns 404: an optional one only warns in Health, the catalog still loads; an essential one gives a clear error
+node tests/bloqueados.mjs     # second lock: even if a blocked command (premium currency, chat, DMs, trades) slipped into the closed list, the hook refuses it
 node tests/alvos.mjs          # purchase targets in Manual: buys up to the count at or under the max price, gold only; Radar limits editable and kept after a reload
 node tests/plateia.mjs        # opens the Plateia rooms once per session, banner with and without Plateia
 node tests/plateia-faixa.mjs  # the Twitch banner text (PT/EN/ES) says the automatic bonus purchase needs Plateia 0.9.6+; Kick banner and the room button unchanged

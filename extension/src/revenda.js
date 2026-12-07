@@ -37,6 +37,7 @@
     .rv-busca { flex: 1; min-width: 140px; height: 28px; box-sizing: border-box; border: 1px solid var(--rm-borda); border-radius: 6px; background: var(--rm-fundo); color: var(--rm-texto); padding: 0 8px; font: inherit; }
     .rv-lista { display: flex; flex-direction: column; gap: 8px; }
     .rv-vazio { margin: 4px 0; color: var(--rm-fraco); font-size: 12px; }
+    .rv-aviso { margin: 4px 0; color: var(--rm-fraco); font-size: 12px; }
     .rv-cats { margin-bottom: 8px; }
     .rv-topo[hidden], .rv-lista[hidden], .rv-area-pk[hidden] { display: none; }
   `;
@@ -120,8 +121,13 @@
     lista = el('div', 'rv-lista');
     ui.vazio = el('p', 'rv-vazio');
     ui.vazio.hidden = true;
+    // 1.54.5 (issue #10): o jogo prende à conta a stone comprada no Mercado
+    ui.aviso = el('p', 'rv-aviso', 'Stones compradas ficam presas à conta desde a atualização do jogo: o Piloto não compra para revender nem anuncia as presas.');
+    ui.aviso.hidden = true;
+    ui.espera = el('p', 'rv-aviso', 'Esperando o jogo dizer o que está preso à conta: as stones só aparecem aqui depois disso.');
+    ui.espera.hidden = true;
     ui.areaPk = el('div', 'rv-area-pk');
-    area.append(cats, topo, ui.vazio, lista, ui.areaPk);
+    area.append(cats, topo, ui.aviso, ui.espera, ui.vazio, lista, ui.areaPk);
     aplicarCategoria();
     return lista;
   }
@@ -312,6 +318,8 @@
     ultimo = d;
     const alvo = montarArea();
     if (!alvo) return;
+    if (ui.aviso) ui.aviso.hidden = !d.presaVigiada;
+    if (ui.espera) ui.espera.hidden = !d.esperandoPresos;
     const vistos = new Set();
     let anterior = null;
     // A ordem do radar (compras do radar primeiro, depois o lucro), com o que tem botão na frente.

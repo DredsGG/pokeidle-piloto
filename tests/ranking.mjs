@@ -3,8 +3,9 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
+import { resolverExt } from './_ext.mjs';
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
-const EXT = process.argv[2] || path.resolve(AQUI, '../extension');
+const EXT = resolverExt(process.argv[2]);
 const ctxVm = {}; ctxVm.globalThis = ctxVm; vm.createContext(ctxVm);
 vm.runInContext(fs.readFileSync(path.join(EXT, 'src/hunt/engine.js'), 'utf8'), ctxVm);
 const E = ctxVm.__pokeidleHunt.engine;

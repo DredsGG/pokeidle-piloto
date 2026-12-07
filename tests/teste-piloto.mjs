@@ -3,9 +3,10 @@ import path from 'node:path';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import { resolverExt } from './_ext.mjs';
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
 
-const RAIZ = path.resolve(AQUI, '../extension/src');
+const RAIZ = path.join(resolverExt(), 'src');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 async function caso(nome, fn) {

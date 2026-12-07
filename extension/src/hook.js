@@ -458,7 +458,42 @@
   function entregarEstado(parcial) {
     if (!mesclarEstado) { if (filaEstado.length < 500) filaEstado.push(parcial); return; }
     const eu = mesclarEstado(parcial);
-    if (eu) emitirInterno('estado', eu);
+    if (eu) { try { aoMudarPresos(eu); } catch (e) { erro(e); } emitirInterno('estado', eu); }
+  }
+
+  // 1.54.5 (issue #10): desde o app.js 1.498.14 o jogo prende à conta a stone comprada no Mercado
+  // (shared/item-preso.mjs; estado.eu.automation.itensPresos = { itemId: quantidade presa }). Daqui vai
+  // para o radar: `presos` (do estado remontado) e `categoriasPresas` (do módulo do jogo; sem ele o
+  // radar usa a reserva ['stone']). Só leitura: nada disto manda nada ao jogo.
+  let categoriasPresas = null;
+  import(`${raiz.location.origin}/shared/item-preso.mjs`)
+    .then((m) => {
+      if (!Array.isArray(m.CATEGORIAS_ITEM_PRESO)) return;
+      categoriasPresas = m.CATEGORIAS_ITEM_PRESO.map(String).slice(0, 20);
+      if (st.radar && st.ultimaConta) emitir({ tipo: 'conta', em: agora(), ...st.ultimaConta });
+    })
+    .catch(() => { /* sem o módulo: o radar usa a reserva ['stone'] */ });
+  function lerPresos(eu) {
+    const bruto = eu && eu.automation && eu.automation.itensPresos;
+    const out = {};
+    if (bruto && typeof bruto === 'object' && !Array.isArray(bruto)) {
+      let n = 0;
+      for (const [id, q] of Object.entries(bruto)) {
+        if (n >= 2000) break;
+        const qtd = Math.max(0, Math.floor(Number(q) || 0)); // a mesma conta do jogo (itensPresosNaTela)
+        if (/^\d{1,9}$/.test(id) && qtd > 0) { out[id] = qtd; n++; }
+      }
+    }
+    return out;
+  }
+  function aoMudarPresos(eu) {
+    // sem `automation` no estado remontado não sabemos o que está preso: não diz nada (o radar segura as stones)
+    if (!eu || !eu.automation || typeof eu.automation !== 'object') return;
+    const presos = lerPresos(eu);
+    const antes = st.ultimaConta || {};
+    if (antes.presosConhecidos && mesmosItens(presos, antes.presos)) return;
+    st.ultimaConta = { ...antes, presos, presosConhecidos: true };
+    if (st.radar) emitir({ tipo: 'conta', em: agora(), ...st.ultimaConta });
   }
 
   // Erro logo depois de um comando do piloto: conta para o disjuntor do módulo que mandou.
@@ -625,7 +660,8 @@
     'shop.buy': (p) => (['ball', 'item'].includes(p.kind) && int(p.id, 1, 1e9) && int(p.qty, 1, 9999) ? { t: 'shop.buy', kind: p.kind, id: p.id, qty: p.qty } : null),
     'passe.resgatar': () => ({ t: 'passe.resgatar' }),
     'xpshare.escolher': (p) => (int(p.casaId, 1, ID) && int(p.slot, 0, 9) && (p.pokemonId === null || int(p.pokemonId, 1, ID)) ? { t: 'xpshare.escolher', casaId: p.casaId, slot: p.slot, pokemonId: p.pokemonId } : null),
-    'outland.tier': (p) => (int(p.tier, 1, 8) ? { t: 'outland.tier', tier: p.tier } : null),
+    // 1.54.4: o jogo 1.443 trocou os 8 tiers (ids 1-8) pela escada de 40 (ids 101-140, shared/outland-tiers.mjs)
+    'outland.tier': (p) => ((int(p.tier, 101, 140) || int(p.tier, 1, 8)) ? { t: 'outland.tier', tier: p.tier } : null),
     'team.active': (p) => (int(p.pokemonId, 1, ID) ? { t: 'team.active', pokemonId: p.pokemonId } : null),
     'pokemon.evoluir': (p) => (int(p.pokemonId, 1, ID) && int(p.alvoId, 1, 1e7) ? { t: 'pokemon.evoluir', pokemonId: p.pokemonId, alvoId: p.alvoId } : null),
     'chocadeira.colocar': (p) => {
@@ -892,6 +928,7 @@
   // ---- saída para a ponte ------------------------------------------------------------------
 
   function emitir(obj) {
+    if (obj && obj.tipo === 'conta' && categoriasPresas) obj = { ...obj, categoriasPresas };
     if (!st.ponteOk) {
       if (st.pendentes.length < LIMITE_PENDENTES) st.pendentes.push(obj);
       else st.descartadas++;
@@ -969,7 +1006,9 @@
       // catálogo, que só vem aqui.
       const m = JSON.parse(texto);
       st.ultimoWelcome = { em: quando, sid, dados: fatiaWelcome(m) };
+      const antesWelcome = st.ultimaConta;
       st.ultimaConta = lerConta(m.estado);
+      if (antesWelcome && antesWelcome.presosConhecidos && st.ultimaConta && String(antesWelcome.id) === String(st.ultimaConta.id)) { st.ultimaConta.presos = antesWelcome.presos; st.ultimaConta.presosConhecidos = true; } // o estado remontado (entregarEstado) é quem os lê
       if (aplicarPokemons(m.estado, true)) { st.meus.assinatura = ''; if (st.radar) agendarPokemons(); }
       if (st.gravando) contar('in', t);
       if (repassando()) entrada('in', 'welcome', quando, sid, st.ultimoWelcome.dados, { bytes: texto.length });
@@ -1013,7 +1052,10 @@
         const conta = lerConta(JSON.parse(texto).estado);
         const antes = st.ultimaConta || {};
         if (conta && ((conta.gold !== undefined && conta.gold !== antes.gold) || (conta.id !== undefined && conta.id !== antes.id) || (conta.itens !== undefined && !mesmosItens(conta.itens, antes.itens)))) {
-          st.ultimaConta = { ...(st.ultimaConta || {}), ...conta };
+          // 1.54.5: outra conta no mesmo estado (troca de conta): o que estava preso era da anterior
+          const trocou = conta.id !== undefined && antes.id !== undefined && String(conta.id) !== String(antes.id);
+          const base = trocou ? { ...antes, presos: undefined, presosConhecidos: undefined } : (st.ultimaConta || {});
+          st.ultimaConta = { ...base, ...conta };
           emitir({ tipo: 'conta', em: quando, ...st.ultimaConta });
         }
       }

@@ -206,14 +206,26 @@
   }
   // O inventário que a revenda pode usar: o que você tem menos o comprado à mão e menos as pedras
   // que o time vai gastar para evoluir.
-  function inventarioRevendavel(inventario, catalogo, { manuais, pedrasDoTime } = {}) {
+  function inventarioRevendavel(inventario, catalogo, { manuais, pedrasDoTime, presos } = {}) {
     const out = {};
     for (const [id, q] of Object.entries(inventario || {})) {
       const item = catalogo && catalogo.get(Number(id));
       const nome = item && item.nome;
       const mao = nome && manuais && manuais.itens ? Number(manuais.itens[nome]) || 0 : 0;
       const time = pedrasDoTime ? Number(pedrasDoTime[id]) || 0 : 0;
-      out[id] = Math.max(0, Math.floor(Number(q) || 0) - mao - time);
+      const preso = presos ? Math.floor(Number(presos[id]) || 0) : 0; // 1.54.5: presas à conta pelo jogo (não se anunciam)
+      // a stone comprada à mão também é presa (já está em `preso`): vale o maior, não a soma. Pedra do time e drop livre contam à parte.
+      out[id] = Math.max(0, Math.floor(Number(q) || 0) - Math.max(Math.max(0, preso), mao + time));
+    }
+    return out;
+  }
+  // 1.54.5 (issue #10): só tira as presas à conta (como a tela de anunciar do jogo: livres = tem - min(tem, presos)).
+  function descontarPresos(inventario, presos) {
+    const out = {};
+    for (const [id, q] of Object.entries(inventario || {})) {
+      const tem = Math.max(0, Math.floor(Number(q) || 0));
+      const preso = presos ? Math.max(0, Math.floor(Number(presos[id]) || 0)) : 0;
+      out[id] = tem - Math.min(tem, preso);
     }
     return out;
   }
@@ -221,5 +233,5 @@
   // O número da aba: cartões com algo a fazer e lucro.
   const comAcao = (s) => (s.acao === 'anunciar' || s.acao === 'mudar-preco') && s.lucro > 0;
 
-  return { TAXA, PRECO_MINIMO, MAX_ANUNCIOS, juntarCompras, custoMedio, pisoDe, filaDeOutros, liquidoDe, sugerir, montarSugestoes, comAcao, livroManualVazio, atualizarManuais, inventarioRevendavel };
+  return { TAXA, PRECO_MINIMO, MAX_ANUNCIOS, juntarCompras, custoMedio, pisoDe, filaDeOutros, liquidoDe, sugerir, montarSugestoes, comAcao, livroManualVazio, atualizarManuais, inventarioRevendavel, descontarPresos };
 });

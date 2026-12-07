@@ -1,7 +1,7 @@
 // 1.33.9 (pedido do André): o que ele compra À MÃO nunca é revendido sozinho; as pedras que o time
 // vai gastar também não. O que veio sozinho (drop, compra automática do radar) segue na revenda.
 const path = require('path');
-const LIB = process.argv[2] || path.resolve(__dirname, '../extension/src/lib');
+const LIB = process.argv[2] || path.join(require('./_ext.cjs').resolverExt(), 'src/lib');
 const Rv = require(path.join(LIB, 'revenda.js'));
 let falhas = 0;
 const ok = (c, msg) => { console.log(`${c ? 'ok  ' : 'FALHOU'} ${msg}`); if (!c) falhas++; };

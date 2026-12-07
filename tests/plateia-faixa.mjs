@@ -6,11 +6,12 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolverExt, perfilTemp, canal } from './_ext.mjs';
 const require = createRequire(import.meta.url);
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const { chromium } = require('playwright');
 
-const EXT = path.resolve(process.argv[2] || path.join(AQUI, '../extension'));
+const EXT = resolverExt(process.argv[2]);
 const FAKE = path.resolve(AQUI, 'fake');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
@@ -31,8 +32,8 @@ const KICK = {
 const BOTAO_KICK = { pt: 'Abrir a sala da Kick', en: 'Open the Kick room', es: 'Abrir la sala de Kick' };
 const VELHOS = [/te vê assistindo/i, /no chat de todos os canais/i, /sees you watching|the game sees you/i, /el juego te ve/i, /chat of every bonus channel/i, /chat de todos los canales/i];
 
-const ctx = await chromium.launchPersistentContext('', {
-  channel: 'msedge', headless: true, viewport: { width: 1280, height: 860 },
+const ctx = await chromium.launchPersistentContext(perfilTemp(), {
+  channel: canal(), headless: true, viewport: { width: 1280, height: 860 },
   args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
 });
 const erros = [];

@@ -2,18 +2,19 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolverExt, perfilTemp, canal } from './_ext.mjs';
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const EXT = path.resolve(AQUI, '../extension');
+const EXT = resolverExt();
 const FAKE = path.resolve(AQUI, 'fake');
 const SAIDA = path.resolve(AQUI, 'telas-pedra');
 fs.mkdirSync(SAIDA, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const ctx = await chromium.launchPersistentContext('', {
-  channel: 'chromium', headless: true, viewport: { width: 1280, height: 860 },
+const ctx = await chromium.launchPersistentContext(perfilTemp(), {
+  channel: canal(), headless: true, viewport: { width: 1280, height: 860 },
   args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
 });
 const erros = [];
@@ -145,4 +146,4 @@ if (!okSozinho) process.exitCode = 1;
 r.diagEvo = await page.evaluate(() => JSON.parse(localStorage.getItem('piloto:diag:evo') || '[]').map((d) => d.txt));
 r.erros = erros.filter((e) => /error|Error/.test(e) && !/404/.test(e));
 console.log(JSON.stringify(r, null, 1));
-setTimeout(() => process.exit(0), 500); await ctx.close();
+setTimeout(() => process.exit(process.exitCode || 0), 500); await ctx.close();

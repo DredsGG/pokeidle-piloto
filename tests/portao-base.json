@@ -1,0 +1,49 @@
+{
+  "origem": {
+    "ref": "origin/main",
+    "sha": "8db4232ff54244ef7909e079984189b13b4821f3",
+    "versao": "1.54.4"
+  },
+  "lint": {
+    "src/hunt/auto.js|no-unreachable": 1,
+    "src/hunt/auto.js|no-unused-vars": 1,
+    "src/hunt/ui.js|no-unused-vars": 2,
+    "src/lib/csv.js|no-irregular-whitespace": 1,
+    "src/lib/qrcode.js|no-redeclare": 23,
+    "src/lib/qrcode.js|no-unused-vars": 2,
+    "src/piloto/cacadas.js|no-unused-vars": 1,
+    "src/piloto/duvidas.js|no-unused-vars": 6,
+    "src/piloto/idioma-dic.js|no-dupe-keys": 5,
+    "src/piloto/idioma-dic.js|no-sparse-arrays": 2,
+    "src/piloto/rotina.js|no-unused-vars": 2,
+    "src/piloto/time.js|no-unused-vars": 3,
+    "src/ponte.js|no-unused-vars": 2,
+    "src/radar.js|no-unused-vars": 1,
+    "src/tela.js|no-unused-vars": 1
+  },
+  "proibidos": {
+    "src/hunt/game.js|import( de origem não provada": 1,
+    "src/hunt/ui.js|innerHTML": 7,
+    "src/piloto/amigos-rank.js|innerHTML": 1,
+    "src/piloto/apoiar.js|innerHTML": 3,
+    "src/piloto/centro.js|innerHTML": 1,
+    "src/piloto/duplicada.js|innerHTML": 1,
+    "src/piloto/duvidas.js|segredo": 3,
+    "src/piloto/emergencia.js|innerHTML": 1,
+    "src/piloto/guia.js|innerHTML": 2,
+    "src/piloto/idioma-dic.js|segredo": 3,
+    "src/piloto/idioma-dic.js|linha > 2000 caracteres": 1,
+    "src/piloto/jogo-novo.js|innerHTML": 1,
+    "src/piloto/mini.js|innerHTML": 6,
+    "src/piloto/plateia.js|innerHTML": 2,
+    "src/piloto/plateia.js|segredo": 1,
+    "src/piloto/pvp-vivo.js|innerHTML": 1,
+    "src/piloto/sessao-dias.js|innerHTML": 2,
+    "src/piloto/suporte.js|innerHTML": 2,
+    "src/piloto/teste-duvidas.js|segredo": 3,
+    "src/piloto/time.js|innerHTML": 7,
+    "src/tela.js|innerHTML": 3
+  },
+  "onMessage": {},
+  "onMessageDetalhes": []
+}

@@ -1,7 +1,7 @@
 // Base do Dúvidas contra perguntas REAIS do canal (registro de 28/10/2026): o que deve responder (id)
 // e o que deve ficar calado (null). Erro de resposta (responder a coisa errada) é pior que calar.
 const path = require('path');
-const ARQ = process.argv[2] || path.join(__dirname, '../extension/src/piloto/duvidas.js');
+const ARQ = process.argv[2] || path.join(require('./_ext.cjs').resolverExt(), 'src/piloto/duvidas.js');
 global.__pokeidleHunt = { on() {}, pedir() {}, kit: { esc: (x) => x } };
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 require(path.resolve(ARQ));

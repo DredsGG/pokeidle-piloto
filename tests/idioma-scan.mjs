@@ -2,18 +2,19 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolverExt, perfilTemp, canal } from './_ext.mjs';
 const AQUI = path.dirname(new URL(import.meta.url).pathname);
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-const EXT = path.resolve(AQUI, '../extension');
+const EXT = resolverExt();
 const FAKE = path.resolve(AQUI, 'fake');
 const SAIDA = path.resolve(AQUI, 'telas-idioma');
 fs.mkdirSync(SAIDA, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const ctx = await chromium.launchPersistentContext('', {
-  channel: 'chromium', headless: true, viewport: { width: 1280, height: 860 },
+const ctx = await chromium.launchPersistentContext(perfilTemp(), {
+  channel: canal(), headless: true, viewport: { width: 1280, height: 860 },
   args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
 });
 const erros = [];
@@ -89,6 +90,12 @@ await sleep(4000);
 
 
 const r = {};
+// vigia: a trava que vimos (parado minutos em en/automatico/rotina) era o clique em botões de ajuda cobertos, 30 s cada, em fila;
+// foi consertada com o timeout de 1,5 s (a página respondia, medido). Se o scan travar por outro motivo, o vigia só transforma
+// isso em "TRAVOU em: <passo>" e exit 3 após 120 s sem progresso; ele não elimina a causa.
+let passo = 'início'; let ultimo = Date.now();
+const marcar = (p) => { passo = p; ultimo = Date.now(); };
+setInterval(() => { if (Date.now() - ultimo > 120000) { console.error(`TRAVOU em: ${passo}`); process.exit(3); } }, 5000).unref();
 await page.locator('button.plt-barra').click();
 await sleep(1500);
 const restos = new Map();
@@ -114,8 +121,9 @@ for (const idi of (process.env.IDI || 'en,es').split(',')) {
     await page.locator(`.plt-janela .plt-modo-bt[data-modo="${modo}"]`).click(); await sleep(900);
     for (const aba of ['resumo', 'hunts', 'meta', 'rotina', 'mercado', 'cofre']) {
       await page.locator(`.plt-cats [data-aba="${aba}"]`).click(); await sleep(900);
-      for (const aj of await page.locator('.plt-janela .cfg-ajuda').all()) await aj.click().catch(() => {});
+      for (const aj of await page.locator('.plt-janela .cfg-ajuda').all()) await aj.click({ timeout: 1500 }).catch(() => {});
       await sleep(300);
+      marcar(`${idi}/${modo}/${aba}`);
       await coletar(`${idi}/${modo}/${aba}`);
       if (aba === 'mercado') {
         // as sub-abas do Radar (Avisos, Ofertas, Compras, Vendas, Revenda, Lucro, Ajustes)
@@ -123,6 +131,7 @@ for (const idi of (process.env.IDI || 'en,es').split(',')) {
         for (let k = 0; k < subs.length; k++) {
           await page.evaluate((k) => { const raizes = [document, ...[...document.querySelectorAll('*')].filter((e) => e.shadowRoot).map((e) => e.shadowRoot)]; const bs = []; for (const r of raizes) for (const b of r.querySelectorAll('[data-aba-radar], .rm-abas button, [data-sub], .abas button')) bs.push(b); bs[k] && bs[k].click(); }, k);
           await sleep(500);
+          marcar(`${idi}/${modo}/mercado:${subs[k]}`);
           await coletar(`${idi}/${modo}/mercado:${subs[k]}`);
         }
       }
@@ -132,7 +141,7 @@ for (const idi of (process.env.IDI || 'en,es').split(',')) {
   await page.keyboard.press('Escape'); await sleep(300);
   if (await page.locator('#p-equipe .plt-time-bt').count()) {
     await page.locator('#p-equipe .plt-time-bt').click(); await sleep(1500);
-    for (const aj of await page.locator('.plt-janela-time .cfg-ajuda').all()) await aj.click().catch(() => {});
+    for (const aj of await page.locator('.plt-janela-time .cfg-ajuda').all()) await aj.click({ timeout: 1500 }).catch(() => {});
     await coletar(`${idi}/time`, '.plt-janela-time');
     await page.evaluate(() => window.__pokeidleHunt.time.abrirAba('meta')); await sleep(1200);
     await coletar(`${idi}/time-meta`, '.plt-janela-time');
@@ -141,5 +150,5 @@ for (const idi of (process.env.IDI || 'en,es').split(',')) {
   await page.locator('button.plt-barra').click(); await sleep(1200);
 }
 console.log(JSON.stringify([...restos].map(([t, o]) => `${o} | ${t}`), null, 1));
-setTimeout(() => process.exit(0), 200);
-await ctx.close();
+await ctx.close().catch(() => {});
+process.exit(0);

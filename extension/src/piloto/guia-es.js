@@ -30,6 +30,15 @@
       '1.31.1': [
         "Corregido: el Ancient Pupitar (y las otras variantes de la Outland) ya no cuenta como \"ya tenía\" en Cazar el meta: no evolucionan.",
       ],
+      '1.54.6': [
+        "Corregido (reporte #11): el juego quitó un módulo que el Piloto cargaba (herdar-golpes-orre), y la Salud acusaba fallo y la hunt se detenía; ahora el Piloto sigue el catálogo del juego actual y, si falta un módulo opcional, solo avisa en la Salud.",
+      ],
+      '1.54.5': [
+        "Corregido (reporte #10): el juego ahora ata a la cuenta las stones compradas en el Mercado, así que el Piloto ya no compra stones para revender ni intenta anunciar las atadas; la Reventa solo ofrece lo que está libre.",
+      ],
+      '1.54.4': [
+        "Corregido: el Tier de la Outland vuelve a funcionar con las 40 Outlands del juego (antes el pedido era rechazado). Ahora sube hasta la mayor Outland que tu nivel desbloquea, ×1 a ×20 en los drops raros.",
+      ],
       '1.54.3': [
         "Eliminado: el Piloto ya no escribe en el chat del juego (riesgo de sanción). La opción Responder en Dudas y la pestaña Dudas desaparecieron, y quien la tenía activada queda apagada.",
       ],

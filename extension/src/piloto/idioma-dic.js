@@ -10,6 +10,9 @@
   const exato = {
     // ---- casca do painel ----
     'Piloto': ['Pilot', 'Piloto'],
+    // ---- 1.54.5: stones presas à conta (issue #10) ----
+    'Stones compradas ficam presas à conta desde a atualização do jogo: o Piloto não compra para revender nem anuncia as presas.': ["Stones bought on the Market are bound to your account since the game update: the Pilot neither buys them to resell nor lists the bound ones.", "Las stones compradas en el Mercado quedan atadas a la cuenta desde la actualización del juego: el Piloto ni las compra para revender ni anuncia las atadas."],
+    'Esperando o jogo dizer o que está preso à conta: as stones só aparecem aqui depois disso.': ["Waiting for the game to say what is bound to your account: stones only show up here after that.", "Esperando que el juego diga qué está atado a la cuenta: las stones solo aparecen aquí después de eso."],
     // ---- 1.54.0: busca da aba Caçar ----
     "Buscar hunt, pokémon ou região": ["Search hunt, Pokémon or region", "Buscar hunt, pokémon o región"],
     "Limpar a busca (Esc)": ["Clear the search (Esc)", "Borrar la búsqueda (Esc)"],
@@ -260,7 +263,7 @@
     'Equipe, Depot e Coleção': ['Team, Depot and Collection', 'Equipo, Depot y Colección'],
     'Só a equipe': ['Team only', 'Solo el equipo'],
     'Resgata o prêmio do dia (perder um dia volta a trilha ao Dia 1)': ['Claims the daily prize (missing a day sends the track back to Day 1)', 'Reclama el premio del día (perder un día vuelve la pista al Día 1)'],
-    'Na Outland, sobe para o maior tier liberado: mesmo XP e ouro, drops raros ×1 a ×8': ['In Outland, moves up to the highest unlocked tier: same XP and gold, rare drops ×1 to ×8', 'En Outland, sube al mayor tier desbloqueado: mismo XP y oro, drops raros ×1 a ×8'],
+    'Na Outland, sobe para o maior tier liberado: mesmo XP e ouro, drops raros ×1 a ×20': ['In Outland, moves up to the highest unlocked tier: same XP and gold, rare drops ×1 to ×20', 'En Outland, sube al mayor tier desbloqueado: mismo XP y oro, drops raros ×1 a ×20'],
     'Põe nos postos vazios da casa quem está mais atrasado na equipe': ['Puts the most behind teammates in the house\'s empty slots', 'Pone en los puestos vacíos de la casa a los más atrasados del equipo'],
     'O registrado que está lutando não ganha a fatia': ['The registered one that is fighting does not get the share', 'El registrado que está luchando no recibe la parte'],
     'Os 5 de maior Poder, o mais forte abrindo. Só troca quando aparece um pokémon com 2% ou mais de Poder acima do mais fraco da equipe. Treinador Nv 150+.': ['The 5 with the most Power, strongest leading. Only swaps when a pokémon shows up with 2% or more Power than the team\'s weakest. Trainer Lv 150+.', 'Los 5 con más Poder, el más fuerte abriendo. Solo cambia cuando aparece un pokémon con 2% o más de Poder que el más débil del equipo. Entrenador Nv 150+.'],
@@ -527,7 +530,7 @@
     "Nada automático roda. Escolha Auto lá em cima para ligar.": ["Nothing automatic runs. Pick Auto at the top to turn it on.", "No corre nada automático. Elige Auto arriba para encenderlo."],
     "Nada automático roda. Escolha Manual ou Auto lá em cima para ligar.": ["Nothing automatic runs. Pick Manual or Auto at the top to turn it on.", "No corre nada automático. Elige Manual o Auto arriba para encenderlo."],
     "Resgata o prêmio do dia do Passe de Batalha (perder um dia volta a trilha ao Dia 1).": ["Claims the daily Battle Pass reward (missing a day sends the track back to Day 1).", "Reclama el premio del día del Pase de Batalla (perder un día vuelve la ruta al Día 1)."],
-    "Na Outland, sobe para o maior tier liberado: mesmo XP e ouro, drops raros ×1 a ×8.": ["In the Outland, moves up to the highest unlocked tier: same XP and gold, rare drops ×1 to ×8.", "En la Outland, sube al mayor tier liberado: mismo XP y oro, drops raros ×1 a ×8."],
+    "Na Outland, sobe para o maior tier liberado: mesmo XP e ouro, drops raros ×1 a ×20.": ["In the Outland, moves up to the highest unlocked tier: same XP and gold, rare drops ×1 to ×20.", "En la Outland, sube al mayor tier liberado: mismo XP y oro, drops raros ×1 a ×20."],
     "Põe nos postos vazios da casa quem está mais atrasado na equipe.": ["Puts the team's most behind pokémon in the house's empty posts.", "Pone en los puestos vacíos de la casa al más atrasado del equipo."],
     "Troca o pokémon ativo por outro da equipe que mata com segurança na hunt atual.": ["Swaps the active pokémon for another team member that kills safely in the current hunt.", "Cambia el pokémon activo por otro del equipo que mata con seguridad en la hunt actual."],
     "Reabrir se fechar": ["Reopen if it closes", "Reabrir si se cierra"],

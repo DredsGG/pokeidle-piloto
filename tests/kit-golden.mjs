@@ -7,18 +7,19 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolverExt, perfilTemp, canal } from './_ext.mjs';
 const require = createRequire(import.meta.url);
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const { chromium } = require('playwright');
 
-const EXT = path.resolve(process.argv[2] || path.join(AQUI, '../extension'));
+const EXT = resolverExt(process.argv[2]);
 const FAKE = path.resolve(AQUI, 'fake');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let falhas = 0;
 const ok = (c, m) => { console.log(`${c ? 'ok  ' : 'FALHOU'} ${m}`); if (!c) falhas++; };
 
-const ctx = await chromium.launchPersistentContext('', {
-  channel: 'chromium', headless: true, viewport: { width: 1280, height: 860 },
+const ctx = await chromium.launchPersistentContext(perfilTemp(), {
+  channel: canal(), headless: true, viewport: { width: 1280, height: 860 },
   args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
 });
 const erros = [];
